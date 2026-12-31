@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6c80f06] - 2026-12-31 13:19:28 IST
+
+- **Progression**: `c2ea497` --> `c6dd568` --> `6c80f06`
+- **Old Commit Hash**: `c2ea497`
+- **New Commit Hash**: `6c80f06`
+- **Timestamp (IST)**: `2026-12-31 13:19:28 IST`
+- **Commit Message**: `Development Environment setup`
+
+### Progression Summary
+Verified the local toolchain (Flutter, Dart, Android SDK, JDK 17 `JAVA_HOME`, Git, OpenCode) and flagged that `PATH` resolves `java` to IBM SPSS JRE 1.8 and `Source-Code/android/gradlew.bat` is not yet generated.
+Updated `Source-Code/pubspec.yaml` with `image_picker`, `geolocator`, `flutter_local_notifications`, and `http` alongside the existing `shared_preferences`.
+Included the staged session log update under `setup/keylogger/Windows/logs/`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-04-08.log` was staged and included in this commit.
+Its contents were not read in this workflow step per repository safety rules.
+This commit records the environment check and dependency setup for SnakeSafe.
+
+---
+
 ## [c2ea497] - 2026-12-31 13:14:49 IST
 
 - **Progression**: `ea76b8e` --> `db82021` --> `c2ea497`
