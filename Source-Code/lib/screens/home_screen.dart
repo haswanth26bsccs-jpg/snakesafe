@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../core/snake_data.dart';
 import '../providers/sighting_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/emergency_banner.dart';
 import '../widgets/risk_badge.dart';
+import '../widgets/snakesafe_logo.dart';
+import 'photo_identify_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -15,6 +18,12 @@ class HomeScreen extends StatelessWidget {
   final SightingProvider provider;
   final ValueChanged<int> onNavigate;
 
+  void _openPhotoIdentify(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const PhotoIdentifyScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -24,14 +33,14 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Row(
           children: [
-            Icon(Icons.shield_outlined),
-            SizedBox(width: 8),
+            SnakeSafeLogo(size: 32),
+            SizedBox(width: 10),
             Text('SnakeSafe'),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: 'Emergency SOS',
+            tooltip: 'Emergency Assistance',
             onPressed: () => onNavigate(4),
             icon: const Icon(Icons.emergency_outlined, color: AppTheme.danger),
           ),
@@ -42,80 +51,23 @@ class HomeScreen extends StatelessWidget {
         builder: (context, _) {
           final recent = provider.sightings.take(3).toList();
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceMd),
             children: [
-              // Emergency Banner
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFB71C1C), Color(0xFFD32F2F)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Row(
-                      children: [
-                        Icon(Icons.medical_services_outlined, color: Colors.white),
-                        SizedBox(width: 8),
-                        Text(
-                          'Snakebite Emergency?',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Keep the victim calm and still. Do NOT tie a tourniquet or cut the wound.',
-                      style: TextStyle(color: Colors.white70, height: 1.35),
-                    ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 8,
-                      children: [
-                        FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppTheme.danger,
-                          ),
-                          onPressed: () => onNavigate(2),
-                          icon: const Icon(Icons.healing_outlined),
-                          label: const Text('First Aid Steps'),
-                        ),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: const BorderSide(color: Colors.white70),
-                          ),
-                          onPressed: () => onNavigate(4),
-                          icon: const Icon(Icons.phone_in_talk_outlined),
-                          label: const Text('Helplines'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+              EmergencyBanner(
+                onFirstAidTap: () => onNavigate(2),
+                onHelplinesTap: () => onNavigate(4),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: AppTheme.spaceMd),
 
-              // Summary stats
+              // Summary stats row
               Row(
                 children: [
                   Expanded(
                     child: _StatCard(
-                      label: 'Species Guide',
+                      label: 'Encyclopedia',
                       value: '${SnakeData.species.length}',
                       icon: Icons.menu_book_outlined,
-                      color: scheme.primary,
+                      color: AppTheme.forestGreen,
                       onTap: () => onNavigate(1),
                     ),
                   ),
@@ -124,19 +76,16 @@ class HomeScreen extends StatelessWidget {
                     child: _StatCard(
                       label: 'Sightings Logged',
                       value: '${provider.totalCount}',
-                      icon: Icons.location_on_outlined,
-                      color: AppTheme.warning,
+                      icon: Icons.history_outlined,
+                      color: AppTheme.amber,
                       onTap: () => onNavigate(3),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: AppTheme.spaceLg),
 
-              Text(
-                'Quick Actions',
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              ),
+              Text('Quick Actions', style: theme.textTheme.titleMedium),
               const SizedBox(height: 10),
               GridView.count(
                 shrinkWrap: true,
@@ -144,14 +93,28 @@ class HomeScreen extends StatelessWidget {
                 crossAxisCount: 2,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 1.5,
+                childAspectRatio: 1.42,
                 children: [
                   _ActionTile(
                     title: 'Identify Snake',
-                    subtitle: 'Search & filter guide',
+                    subtitle: 'Search species guide',
                     icon: Icons.search_rounded,
-                    color: scheme.primary,
+                    color: AppTheme.forestGreen,
                     onTap: () => onNavigate(1),
+                  ),
+                  _ActionTile(
+                    title: 'Upload Photo',
+                    subtitle: 'Camera or gallery',
+                    icon: Icons.add_a_photo_outlined,
+                    color: AppTheme.amber,
+                    onTap: () => _openPhotoIdentify(context),
+                  ),
+                  _ActionTile(
+                    title: 'Nearby Rescuers',
+                    subtitle: 'Forest rescue & 1926',
+                    icon: Icons.support_agent_outlined,
+                    color: const Color(0xFF0277BD),
+                    onTap: () => onNavigate(4),
                   ),
                   _ActionTile(
                     title: 'First Aid',
@@ -161,30 +124,27 @@ class HomeScreen extends StatelessWidget {
                     onTap: () => onNavigate(2),
                   ),
                   _ActionTile(
-                    title: 'Log Sighting',
-                    subtitle: 'Save offline record',
-                    icon: Icons.add_location_alt_outlined,
-                    color: AppTheme.warning,
-                    onTap: () => onNavigate(3),
+                    title: 'Encyclopedia',
+                    subtitle: 'Offline snake profiles',
+                    icon: Icons.menu_book_outlined,
+                    color: AppTheme.safe,
+                    onTap: () => onNavigate(1),
                   ),
                   _ActionTile(
-                    title: 'SOS Contacts',
+                    title: 'Emergency SOS',
                     subtitle: '108 / 112 / Poison Info',
                     icon: Icons.call_outlined,
-                    color: const Color(0xFF0277BD),
+                    color: AppTheme.danger,
                     onTap: () => onNavigate(4),
                   ),
                 ],
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: AppTheme.spaceLg),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Recent Sightings',
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                  ),
+                  Text('Recent Identification History', style: theme.textTheme.titleMedium),
                   TextButton(
                     onPressed: () => onNavigate(3),
                     child: const Text('View all'),
@@ -197,14 +157,14 @@ class HomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       children: [
-                        Icon(Icons.visibility_off_outlined, size: 32, color: scheme.outline),
+                        Icon(Icons.history_toggle_off, size: 32, color: scheme.outline),
                         const SizedBox(height: 8),
-                        const Text('No sightings logged yet.'),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Tap "Log Sighting" to keep an offline field record.',
-                          style: theme.textTheme.bodySmall,
-                          textAlign: TextAlign.center,
+                        const Text('No recent sightings or identifications yet.'),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: () => onNavigate(3),
+                          icon: const Icon(Icons.add_location_alt_outlined),
+                          label: const Text('Log a Sighting'),
                         ),
                       ],
                     ),
@@ -223,9 +183,13 @@ class HomeScreen extends StatelessWidget {
                           color: item.isVenomous ? AppTheme.danger : AppTheme.safe,
                         ),
                       ),
-                      title: Text(item.speciesName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      title: Text(
+                        item.speciesName,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                       subtitle: Text(item.location),
                       trailing: RiskBadge(isVenomous: item.isVenomous),
+                      onTap: () => onNavigate(3),
                     ),
                   ),
                 ),
@@ -256,7 +220,7 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -271,13 +235,7 @@ class _StatCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      value,
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.bold),
-                    ),
+                    Text(value, style: Theme.of(context).textTheme.headlineSmall),
                     Text(
                       label,
                       style: Theme.of(context).textTheme.bodySmall,
@@ -314,7 +272,7 @@ class _ActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
