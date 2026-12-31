@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f7d5112] - 2026-12-31 15:46:52 IST
+
+- **Progression**: `2f53d66` --> `ee1abaf` --> `f7d5112`
+- **Old Commit Hash**: `2f53d66`
+- **New Commit Hash**: `f7d5112`
+- **Timestamp (IST)**: `2026-12-31 15:46:52 IST`
+- **Commit Message**: `Species Information and Venom Classification`
+
+### Progression Summary
+Replaced the catalog's binary venom flag with medically significant, venomous-with-uncertain-human-significance, and non-venomous classifications.
+Added WHO, field-guide, and taxonomic references to species details and updated the interface to distinguish these classifications.
+Clarified that photo matches and model scores cannot confirm species identity, venom risk, harmlessness, or safe approach; added focused classification and safety tests.
+
+### Keylogger Report
+The newest log records earlier repository-analysis and git-add activity, including the previous `Snake Identification Service` message.
+Its staged portion does not describe the species-classification changes; the latest appended git-add keystroke remains unstaged.
+The staged catalog, UI, documentation, and tests align with this commit's classification and photo-safety scope.
+
+---
+
 ## [2f53d66] - 2026-12-31 15:24:19 IST
 
 - **Progression**: `af85067` --> `2e9bf45` --> `2f53d66`
