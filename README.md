@@ -38,9 +38,21 @@ SnakeSafe is an offline-first Android field companion built with Flutter to help
 
 - **Home Dashboard:** Emergency snakebite banner, quick stats (species count & sightings logged), quick actions grid, and recent sightings preview.
 - **Snake Identification Guide:** Searchable and filterable (`All`, `Venomous`, `Non-Venomous`) offline catalog with detailed species pages.
+- **Photo Identification:** Uses an injected validated model or configured authorized HTTPS API. Without one, uploaded photos are not identified; fixed sample demonstrations are visibly labelled and never presented as photo results.
 - **Interactive First Aid:** Clear Do's checklist and Don'ts myth-buster list for immediate snakebite response.
 - **Offline Sighting Log:** Add, view, and delete snake sightings persisted locally with `shared_preferences`.
 - **Emergency SOS Hub:** Quick reference to 108, 112, 1800-116-117, and 1926 along with a hospital preparation checklist.
+
+### Photo identification service
+
+The app does not bundle a snake-recognition model or default API. An authorized API can be configured at build time:
+
+```text
+--dart-define=SNAKE_ID_API_URL=https://your-authorized-service.example/identify
+--dart-define=SNAKE_ID_PROVIDER=ProviderName
+```
+
+The API accepts a multipart `image` upload and should return recognized catalog species with confidence scores. `SnakeSafeApp` also accepts a `SnakeIdentificationService` implementation so a validated on-device model can be supplied. API credentials compiled into a client app can be extracted; use a restricted public key or put privileged credentials behind a backend. Photo suggestions are educational only and must not be used to rule out venom or delay medical care.
 
 ---
 

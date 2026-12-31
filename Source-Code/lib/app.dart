@@ -9,12 +9,15 @@ import 'screens/onboarding_screen.dart';
 import 'screens/photo_identify_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
+import 'services/snake_identification_service.dart';
 import 'theme/app_theme.dart';
 
 enum _AppStage { splash, onboarding, home }
 
 class SnakeSafeApp extends StatefulWidget {
-  const SnakeSafeApp({super.key});
+  const SnakeSafeApp({super.key, this.identificationService});
+
+  final SnakeIdentificationService? identificationService;
 
   @override
   State<SnakeSafeApp> createState() => _SnakeSafeAppState();
@@ -65,7 +68,7 @@ class _SnakeSafeAppState extends State<SnakeSafeApp> {
         provider: _sightingProvider,
         onNavigate: (index) => setState(() => _selectedIndex = index),
       ),
-      const PhotoIdentifyScreen(),
+      PhotoIdentifyScreen(identificationService: widget.identificationService),
       const EmergencyScreen(),
       const GuideScreen(),
       SettingsScreen(
@@ -78,48 +81,49 @@ class _SnakeSafeAppState extends State<SnakeSafeApp> {
 
     final Widget activeView = switch (_stage) {
       _AppStage.splash => SplashScreen(
-          onFinished: () {
-            if (!mounted) return;
-            setState(() {
-              _stage = _onboardingDone ? _AppStage.home : _AppStage.onboarding;
-            });
-          },
-        ),
+        onFinished: () {
+          if (!mounted) return;
+          setState(() {
+            _stage = _onboardingDone ? _AppStage.home : _AppStage.onboarding;
+          });
+        },
+      ),
       _AppStage.onboarding => OnboardingScreen(onComplete: _completeOnboarding),
       _AppStage.home => Scaffold(
-          body: IndexedStack(index: _selectedIndex, children: destinations),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: 'Home',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.camera_alt_outlined),
-                selectedIcon: Icon(Icons.camera_alt),
-                label: 'Identify',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.emergency_outlined),
-                selectedIcon: Icon(Icons.emergency),
-                label: 'Rescue',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.menu_book_outlined),
-                selectedIcon: Icon(Icons.menu_book),
-                label: 'Encyclopedia',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                selectedIcon: Icon(Icons.settings),
-                label: 'Settings',
-              ),
-            ],
-          ),
+        body: IndexedStack(index: _selectedIndex, children: destinations),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _selectedIndex,
+          onDestinationSelected: (index) =>
+              setState(() => _selectedIndex = index),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.camera_alt_outlined),
+              selectedIcon: Icon(Icons.camera_alt),
+              label: 'Identify',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.emergency_outlined),
+              selectedIcon: Icon(Icons.emergency),
+              label: 'Rescue',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.menu_book_outlined),
+              selectedIcon: Icon(Icons.menu_book),
+              label: 'Encyclopedia',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings),
+              label: 'Settings',
+            ),
+          ],
         ),
+      ),
     };
 
     return MaterialApp(
