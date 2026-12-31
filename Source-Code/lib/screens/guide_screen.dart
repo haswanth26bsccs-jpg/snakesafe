@@ -25,7 +25,8 @@ class _GuideScreenState extends State<GuideScreen> {
         _ => true,
       };
       final q = _query.trim().toLowerCase();
-      final matchesQuery = q.isEmpty ||
+      final matchesQuery =
+          q.isEmpty ||
           s.commonName.toLowerCase().contains(q) ||
           s.scientificName.toLowerCase().contains(q) ||
           s.habitat.toLowerCase().contains(q);
@@ -67,11 +68,16 @@ class _GuideScreenState extends State<GuideScreen> {
                     itemCount: filtered.length,
                     itemBuilder: (context, index) {
                       final species = filtered[index];
-                      final accent = species.isVenomous ? AppTheme.danger : AppTheme.safe;
+                      final accent = species.isVenomous
+                          ? AppTheme.danger
+                          : Theme.of(context).colorScheme.outline;
                       return Card(
                         margin: const EdgeInsets.only(bottom: 12),
                         child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
                           leading: CircleAvatar(
                             backgroundColor: accent.withValues(alpha: 0.14),
                             child: Icon(Icons.pets_outlined, color: accent),
@@ -87,10 +93,15 @@ class _GuideScreenState extends State<GuideScreen> {
                               children: [
                                 Text(
                                   species.scientificName,
-                                  style: const TextStyle(fontStyle: FontStyle.italic),
+                                  style: const TextStyle(
+                                    fontStyle: FontStyle.italic,
+                                  ),
                                 ),
                                 const SizedBox(height: 6),
-                                RiskBadge(isVenomous: species.isVenomous),
+                                RiskBadge(
+                                  isVenomous: species.isVenomous,
+                                  classification: species.venomClassification,
+                                ),
                               ],
                             ),
                           ),
@@ -98,7 +109,8 @@ class _GuideScreenState extends State<GuideScreen> {
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute<void>(
-                                builder: (_) => SnakeDetailScreen(species: species),
+                                builder: (_) =>
+                                    SnakeDetailScreen(species: species),
                               ),
                             );
                           },

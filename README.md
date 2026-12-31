@@ -54,6 +54,8 @@ The app does not bundle a snake-recognition model or default API. An authorized 
 
 The API accepts a multipart `image` upload and should return recognized catalog species with confidence scores. `SnakeSafeApp` also accepts a `SnakeIdentificationService` implementation so a validated on-device model can be supplied. API credentials compiled into a client app can be extracted; use a restricted public key or put privileged credentials behind a backend. Photo suggestions are educational only and must not be used to rule out venom or delay medical care.
 
+The local species catalog distinguishes medically significant venom, venom with uncertain human medical significance, and non-venomous species. The medically significant classifications follow the [WHO South-East Asia snakebite guideline](https://www.who.int/publications/i/item/9789290225300); taxonomic names link to [The Reptile Database](https://reptile-database.reptarium.cz/). Other catalog classifications cite Whitaker and Captain's *Snakes of India: The Field Guide* (2004). A photo match or a non-venomous catalog label does not prove that the snake in front of you is harmless or safe to approach. Never approach or handle a wild snake.
+
 ---
 
 ## Project Structure

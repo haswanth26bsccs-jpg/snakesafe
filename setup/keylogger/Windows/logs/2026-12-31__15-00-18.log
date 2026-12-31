@@ -5,3 +5,8 @@
 /comm[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]
 
 git_add_.
+/comm[BACKSPACE][RSHIFT]
+commit_message_is_[LSHIFT][LSHIFT][LSHIFT][LSHIFT]Snake_[LSHIFT]Identification_[LSHIFT]Service
+[LSHIFT]
+/co[RSHIFT]
+commit_message_is_[LEFT]git_add_

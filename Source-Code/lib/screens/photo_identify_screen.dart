@@ -140,7 +140,7 @@ class _PhotoIdentifyScreenState extends State<PhotoIdentifyScreen> {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Safety Reminder: Never approach a snake to take a photograph. Zoom from a safe distance. Photo ID is educational only and cannot rule out venom.',
+                    'Safety Reminder: Image matches can be wrong because species may look alike and photos may be unclear. A match score does not establish venom risk. A photograph cannot prove a snake is harmless or safe to approach. Never approach or handle a snake to identify it.',
                     style: TextStyle(fontWeight: FontWeight.w500),
                   ),
                 ),
@@ -284,7 +284,7 @@ class _PhotoIdentifyScreenState extends State<PhotoIdentifyScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'These results come from the configured identification service. They are not a substitute for expert confirmation.',
+                'Similar-looking species can be confused. This score is not certainty about species identity or venom risk; get expert confirmation and never approach the snake.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.outline,
                 ),
@@ -333,7 +333,7 @@ class _ResultStatusBanner extends StatelessWidget {
       case SnakeIdStatus.success:
         color = AppTheme.forestGreen;
         icon = Icons.verified_outlined;
-        title = 'Identification result';
+        title = 'Possible photo match';
       case SnakeIdStatus.unavailable:
         color = AppTheme.amber;
         icon = Icons.info_outline;
@@ -447,7 +447,12 @@ class _CandidateCard extends StatelessWidget {
     final theme = Theme.of(context);
     final SnakeSpecies s = candidate.species;
     final pct = (candidate.confidence * 100).round();
-    final barColor = s.isVenomous ? AppTheme.danger : AppTheme.safe;
+    final barColor = switch (s.venomClassification) {
+      SnakeVenomClassification.medicallySignificantVenomous => AppTheme.danger,
+      SnakeVenomClassification.venomousClinicalSignificanceUncertain =>
+        AppTheme.amber,
+      SnakeVenomClassification.nonVenomous => theme.colorScheme.outline,
+    };
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -488,7 +493,10 @@ class _CandidateCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  RiskBadge(isVenomous: s.isVenomous),
+                  RiskBadge(
+                    isVenomous: s.isVenomous,
+                    classification: s.venomClassification,
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -498,17 +506,19 @@ class _CandidateCard extends StatelessWidget {
                   Text(
                     isSample
                         ? 'Sample confidence (demo only)'
-                        : 'Identification confidence',
+                        : 'Model match score',
                     style: theme.textTheme.bodySmall,
                   ),
-                  Text(
-                    '$pct% (${s.riskLevel} Risk)',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: barColor,
-                    ),
-                  ),
+                  Text('$pct%'),
                 ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                s.venomClassification.label,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: barColor,
+                ),
               ),
               const SizedBox(height: 6),
               ClipRRect(
