@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [14d7822] - 2026-12-31 14:34:12 IST
+
+- **Progression**: `c58129e` --> `1872a3b` --> `14d7822`
+- **Old Commit Hash**: `c58129e`
+- **New Commit Hash**: `14d7822`
+- **Timestamp (IST)**: `2026-12-31 14:34:12 IST`
+- **Commit Message**: `Logo , Splash Screen and Onboarding`
+
+### Progression Summary
+Added the original vector SnakeSafe logo widget in `Source-Code/lib/widgets/snakesafe_logo.dart` using `CustomPaint`.
+Created the animated `SplashScreen` (`splash_screen.dart`) and the 3-page `OnboardingScreen` (`onboarding_screen.dart`) introducing core features, photo ID limitations, and no-account access.
+Wired `Source-Code/lib/app.dart` to persist onboarding completion in `shared_preferences` and transition smoothly to the Home shell.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__14-19-40.log` was staged and included in this commit.
+Its contents were not read in this workflow step per repository safety rules.
+This commit records the SnakeSafe branding, splash screen, and onboarding flow.
+
+---
+
 ## [c58129e] - 2026-12-31 14:29:05 IST
 
 - **Progression**: `62cb481` --> `362b82b` --> `c58129e`
