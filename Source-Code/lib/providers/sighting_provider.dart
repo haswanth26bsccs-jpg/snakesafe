@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/snake_sighting.dart';
-import '../services/sighting_service.dart';
+import '../repositories/sighting_repository.dart';
 
 class SightingProvider extends ChangeNotifier {
-  SightingProvider({SightingService? service})
-      : _service = service ?? SightingService();
+  SightingProvider({SightingRepository? repository})
+      : _repository = repository ?? SightingRepository();
 
-  final SightingService _service;
+  final SightingRepository _repository;
   final List<SnakeSighting> _sightings = [];
   bool _loaded = false;
 
@@ -17,7 +17,7 @@ class SightingProvider extends ChangeNotifier {
   int get venomousCount => _sightings.where((s) => s.isVenomous).length;
 
   Future<void> load() async {
-    final items = await _service.loadSightings();
+    final items = await _repository.fetchAll();
     _sightings
       ..clear()
       ..addAll(items);
@@ -40,13 +40,13 @@ class SightingProvider extends ChangeNotifier {
       timestamp: DateTime.now(),
     );
     _sightings.insert(0, entry);
-    await _service.saveSightings(_sightings);
+    await _repository.saveAll(_sightings);
     notifyListeners();
   }
 
   Future<void> removeSighting(String id) async {
     _sightings.removeWhere((s) => s.id == id);
-    await _service.saveSightings(_sightings);
+    await _repository.saveAll(_sightings);
     notifyListeners();
   }
 }
