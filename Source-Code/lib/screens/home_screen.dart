@@ -6,7 +6,8 @@ import '../theme/app_theme.dart';
 import '../widgets/emergency_banner.dart';
 import '../widgets/risk_badge.dart';
 import '../widgets/snakesafe_logo.dart';
-import 'photo_identify_screen.dart';
+import 'first_aid_screen.dart';
+import 'sightings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -18,9 +19,15 @@ class HomeScreen extends StatelessWidget {
   final SightingProvider provider;
   final ValueChanged<int> onNavigate;
 
-  void _openPhotoIdentify(BuildContext context) {
+  void _openFirstAid(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const PhotoIdentifyScreen()),
+      MaterialPageRoute<void>(builder: (_) => const FirstAidScreen()),
+    );
+  }
+
+  void _openHistory(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => SightingsScreen(provider: provider)),
     );
   }
 
@@ -40,8 +47,8 @@ class HomeScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            tooltip: 'Emergency Assistance',
-            onPressed: () => onNavigate(4),
+            tooltip: 'Emergency Rescue',
+            onPressed: () => onNavigate(2),
             icon: const Icon(Icons.emergency_outlined, color: AppTheme.danger),
           ),
         ],
@@ -54,12 +61,11 @@ class HomeScreen extends StatelessWidget {
             padding: const EdgeInsets.all(AppTheme.spaceMd),
             children: [
               EmergencyBanner(
-                onFirstAidTap: () => onNavigate(2),
-                onHelplinesTap: () => onNavigate(4),
+                onFirstAidTap: () => _openFirstAid(context),
+                onHelplinesTap: () => onNavigate(2),
               ),
               const SizedBox(height: AppTheme.spaceMd),
 
-              // Summary stats row
               Row(
                 children: [
                   Expanded(
@@ -68,7 +74,7 @@ class HomeScreen extends StatelessWidget {
                       value: '${SnakeData.species.length}',
                       icon: Icons.menu_book_outlined,
                       color: AppTheme.forestGreen,
-                      onTap: () => onNavigate(1),
+                      onTap: () => onNavigate(3),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -78,7 +84,7 @@ class HomeScreen extends StatelessWidget {
                       value: '${provider.totalCount}',
                       icon: Icons.history_outlined,
                       color: AppTheme.amber,
-                      onTap: () => onNavigate(3),
+                      onTap: () => _openHistory(context),
                     ),
                   ),
                 ],
@@ -97,45 +103,45 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   _ActionTile(
                     title: 'Identify Snake',
-                    subtitle: 'Search species guide',
-                    icon: Icons.search_rounded,
+                    subtitle: 'Camera or gallery',
+                    icon: Icons.camera_alt_outlined,
                     color: AppTheme.forestGreen,
                     onTap: () => onNavigate(1),
-                  ),
-                  _ActionTile(
-                    title: 'Upload Photo',
-                    subtitle: 'Camera or gallery',
-                    icon: Icons.add_a_photo_outlined,
-                    color: AppTheme.amber,
-                    onTap: () => _openPhotoIdentify(context),
                   ),
                   _ActionTile(
                     title: 'Nearby Rescuers',
                     subtitle: 'Forest rescue & 1926',
                     icon: Icons.support_agent_outlined,
                     color: const Color(0xFF0277BD),
-                    onTap: () => onNavigate(4),
+                    onTap: () => onNavigate(2),
                   ),
                   _ActionTile(
                     title: 'First Aid',
                     subtitle: 'Do\'s & Don\'ts checklist',
                     icon: Icons.health_and_safety_outlined,
                     color: AppTheme.danger,
-                    onTap: () => onNavigate(2),
+                    onTap: () => _openFirstAid(context),
                   ),
                   _ActionTile(
                     title: 'Encyclopedia',
                     subtitle: 'Offline snake profiles',
                     icon: Icons.menu_book_outlined,
                     color: AppTheme.safe,
-                    onTap: () => onNavigate(1),
+                    onTap: () => onNavigate(3),
+                  ),
+                  _ActionTile(
+                    title: 'Sighting History',
+                    subtitle: 'Log & view records',
+                    icon: Icons.history_outlined,
+                    color: AppTheme.amber,
+                    onTap: () => _openHistory(context),
                   ),
                   _ActionTile(
                     title: 'Emergency SOS',
                     subtitle: '108 / 112 / Poison Info',
                     icon: Icons.call_outlined,
                     color: AppTheme.danger,
-                    onTap: () => onNavigate(4),
+                    onTap: () => onNavigate(2),
                   ),
                 ],
               ),
@@ -146,7 +152,7 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   Text('Recent Identification History', style: theme.textTheme.titleMedium),
                   TextButton(
-                    onPressed: () => onNavigate(3),
+                    onPressed: () => _openHistory(context),
                     child: const Text('View all'),
                   ),
                 ],
@@ -162,7 +168,7 @@ class HomeScreen extends StatelessWidget {
                         const Text('No recent sightings or identifications yet.'),
                         const SizedBox(height: 8),
                         OutlinedButton.icon(
-                          onPressed: () => onNavigate(3),
+                          onPressed: () => _openHistory(context),
                           icon: const Icon(Icons.add_location_alt_outlined),
                           label: const Text('Log a Sighting'),
                         ),
@@ -189,7 +195,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                       subtitle: Text(item.location),
                       trailing: RiskBadge(isVenomous: item.isVenomous),
-                      onTap: () => onNavigate(3),
+                      onTap: () => _openHistory(context),
                     ),
                   ),
                 ),

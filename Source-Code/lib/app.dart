@@ -3,11 +3,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'providers/sighting_provider.dart';
 import 'screens/emergency_screen.dart';
-import 'screens/first_aid_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
-import 'screens/sightings_screen.dart';
+import 'screens/photo_identify_screen.dart';
+import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -23,7 +23,7 @@ class SnakeSafeApp extends StatefulWidget {
 class _SnakeSafeAppState extends State<SnakeSafeApp> {
   static const _onboardingKey = 'snakesafe_onboarding_done_v1';
 
-  final ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = ThemeMode.system;
   late final SightingProvider _sightingProvider;
   int _selectedIndex = 0;
   _AppStage _stage = _AppStage.splash;
@@ -65,10 +65,15 @@ class _SnakeSafeAppState extends State<SnakeSafeApp> {
         provider: _sightingProvider,
         onNavigate: (index) => setState(() => _selectedIndex = index),
       ),
-      const GuideScreen(),
-      const FirstAidScreen(),
-      SightingsScreen(provider: _sightingProvider),
+      const PhotoIdentifyScreen(),
       const EmergencyScreen(),
+      const GuideScreen(),
+      SettingsScreen(
+        themeMode: _themeMode,
+        onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
+        onReplayOnboarding: () => setState(() => _stage = _AppStage.onboarding),
+        sightingProvider: _sightingProvider,
+      ),
     ];
 
     final Widget activeView = switch (_stage) {
@@ -93,24 +98,24 @@ class _SnakeSafeAppState extends State<SnakeSafeApp> {
                 label: 'Home',
               ),
               NavigationDestination(
-                icon: Icon(Icons.menu_book_outlined),
-                selectedIcon: Icon(Icons.menu_book),
-                label: 'Guide',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.healing_outlined),
-                selectedIcon: Icon(Icons.healing),
-                label: 'First Aid',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.location_on_outlined),
-                selectedIcon: Icon(Icons.location_on),
-                label: 'Sightings',
+                icon: Icon(Icons.camera_alt_outlined),
+                selectedIcon: Icon(Icons.camera_alt),
+                label: 'Identify',
               ),
               NavigationDestination(
                 icon: Icon(Icons.emergency_outlined),
                 selectedIcon: Icon(Icons.emergency),
-                label: 'SOS',
+                label: 'Rescue',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.menu_book_outlined),
+                selectedIcon: Icon(Icons.menu_book),
+                label: 'Encyclopedia',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.settings_outlined),
+                selectedIcon: Icon(Icons.settings),
+                label: 'Settings',
               ),
             ],
           ),

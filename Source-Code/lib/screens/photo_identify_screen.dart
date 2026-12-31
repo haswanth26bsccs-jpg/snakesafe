@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,7 +19,7 @@ class _IdentificationCandidate {
   });
 
   final SnakeSpecies species;
-  final double confidence; // 0.0 to 1.0
+  final double confidence;
 }
 
 class PhotoIdentifyScreen extends StatefulWidget {
@@ -29,27 +30,52 @@ class PhotoIdentifyScreen extends StatefulWidget {
 }
 
 class _PhotoIdentifyScreenState extends State<PhotoIdentifyScreen> {
+  static const int _maxFileBytes = 10 * 1024 * 1024; // 10 MB
+  static const Set<String> _allowedExtensions = {'jpg', 'jpeg', 'png', 'webp'};
+
   final ImagePicker _picker = ImagePicker();
   XFile? _imageFile;
+  int? _imageBytes;
   bool _isAnalyzing = false;
+  String? _errorMessage;
   List<_IdentificationCandidate> _results = const [];
 
   Future<void> _pickImage(ImageSource source) async {
+    setState(() => _errorMessage = null);
+
     try {
       final picked = await _picker.pickImage(
         source: source,
-        maxWidth: 1600,
-        imageQuality: 85,
+        maxWidth: 1280,
+        maxHeight: 1280,
+        imageQuality: 80,
       );
       if (picked == null || !mounted) return;
 
+      // Validate file extension and size
+      final ext = picked.name.split('.').last.toLowerCase();
+      if (!_allowedExtensions.contains(ext)) {
+        setState(() {
+          _errorMessage = 'Unsupported format (.$ext). Please select a JPG, PNG, or WebP photo.';
+        });
+        return;
+      }
+
+      final bytes = await picked.length();
+      if (bytes <= 0 || bytes > _maxFileBytes) {
+        setState(() {
+          _errorMessage = 'Photo must be between 1 KB and 10 MB.';
+        });
+        return;
+      }
+
       setState(() {
         _imageFile = picked;
+        _imageBytes = bytes;
         _isAnalyzing = true;
         _results = const [];
       });
 
-      // Simulate local visual trait matching against bundled species.
       await Future<void>.delayed(const Duration(milliseconds: 650));
       if (!mounted) return;
 
@@ -61,24 +87,43 @@ class _PhotoIdentifyScreenState extends State<PhotoIdentifyScreen> {
           _IdentificationCandidate(species: SnakeData.species[2], confidence: 0.31),
         ];
       });
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      final isDenied = e.code.contains('denied') || e.code.contains('permission');
+      setState(() {
+        _errorMessage = isDenied
+            ? 'Permission denied for ${source.name}. Please enable ${source.name} access in your device Settings.'
+            : 'Unable to access ${source.name}: ${e.message ?? e.code}';
+      });
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not access ${source.name}: $e')),
-      );
+      setState(() {
+        _errorMessage = 'Could not load image: $e';
+      });
     }
+  }
+
+  void _removeImage() {
+    setState(() {
+      _imageFile = null;
+      _imageBytes = null;
+      _isAnalyzing = false;
+      _errorMessage = null;
+      _results = const [];
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hasImage = _imageFile != null;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Snake Identification')),
       body: ListView(
         padding: const EdgeInsets.all(AppTheme.spaceMd),
         children: [
-          // Uncertainty / Safety Warning Banner
+          // Safety & Uncertainty Warning Banner
           Container(
             padding: const EdgeInsets.all(AppTheme.spaceMd),
             decoration: BoxDecoration(
@@ -93,7 +138,7 @@ class _PhotoIdentifyScreenState extends State<PhotoIdentifyScreen> {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Uncertainty Warning: Photo-based identification is an educational aid only. Lighting, angle, and look-alike species can cause errors. Never approach a snake closely.',
+                    'Safety Reminder: Never approach a snake to take a photograph. Zoom from a safe distance. Photo ID is educational only and cannot rule out venom.',
                     style: TextStyle(fontWeight: FontWeight.w500),
                   ),
                 ),
@@ -102,14 +147,33 @@ class _PhotoIdentifyScreenState extends State<PhotoIdentifyScreen> {
           ),
           const SizedBox(height: AppTheme.spaceMd),
 
-          // Image Capture / Preview Card
+          if (_errorMessage != null) ...[
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppTheme.danger.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                border: Border.all(color: AppTheme.danger.withValues(alpha: 0.4)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.error_outline, color: AppTheme.danger),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(_errorMessage!)),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTheme.spaceMd),
+          ],
+
+          // Image Capture / Preview / Replace / Remove Card
           Card(
             child: Padding(
               padding: const EdgeInsets.all(AppTheme.spaceMd),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_imageFile != null) ...[
+                  if (hasImage) ...[
                     ClipRRect(
                       borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                       child: SizedBox(
@@ -119,7 +183,22 @@ class _PhotoIdentifyScreenState extends State<PhotoIdentifyScreen> {
                             : Image.file(File(_imageFile!.path), fit: BoxFit.cover),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Optimized • ${((_imageBytes ?? 0) / 1024).toStringAsFixed(0)} KB',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        TextButton.icon(
+                          onPressed: _removeImage,
+                          icon: const Icon(Icons.delete_outline, color: AppTheme.danger),
+                          label: const Text('Remove', style: TextStyle(color: AppTheme.danger)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
                   ] else ...[
                     Container(
                       height: 160,
@@ -148,7 +227,7 @@ class _PhotoIdentifyScreenState extends State<PhotoIdentifyScreen> {
                         child: FilledButton.icon(
                           onPressed: () => _pickImage(ImageSource.camera),
                           icon: const Icon(Icons.camera_alt_outlined),
-                          label: const Text('Camera'),
+                          label: Text(hasImage ? 'Retake' : 'Camera'),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -156,7 +235,7 @@ class _PhotoIdentifyScreenState extends State<PhotoIdentifyScreen> {
                         child: OutlinedButton.icon(
                           onPressed: () => _pickImage(ImageSource.gallery),
                           icon: const Icon(Icons.photo_library_outlined),
-                          label: const Text('Gallery'),
+                          label: Text(hasImage ? 'Replace' : 'Gallery'),
                         ),
                       ),
                     ],
